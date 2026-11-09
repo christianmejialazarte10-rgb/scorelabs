@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Evaluación - Laboratorio de Sistemas y Redes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --bg-card: #111111;
+            --border-color: #1a1a1a;
+            --border-red: #dc2626;
+            --text-primary: #ffffff;
+            --text-secondary: #d4d4d4;
+            --text-muted: #737373;
+            --accent-red: #dc2626;
+            --accent-red-hover: #b91c1c;
+        }
+        
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9f9f9;
+            --bg-card: #ffffff;
+            --border-color: #d4d4d4;
+            --border-red: #dc2626;
+            --text-primary: #000000;
+            --text-secondary: #171717;
+            --text-muted: #404040;
+            --accent-red: #dc2626;
+            --accent-red-hover: #b91c1c;
+            --sidebar-bg: #ffffff;
+            --sidebar-border: #dc2626;
+        }
+        
+        body {
+            background: var(--bg-primary);
+            min-height: 100vh;
+            transition: background 0.3s ease;
+        }
+        .login-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-red);
+            box-shadow: 0 25px 50px -12px rgba(220, 38, 38, 0.3);
+            transition: all 0.3s ease;
+        }
+        .input-field {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--border-red);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+        .eval-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        .criteria-row {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+        .criteria-row:hover {
+            border-color: var(--border-red);
+        }
+        .radio-label {
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .radio-label:hover {
+            color: var(--text-primary);
+        }
+        .radio-input:checked + .radio-label {
+            color: var(--accent-red);
+            font-weight: 600;
+        }
+        .score-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        .score-renovacion {
+            border-color: #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+        }
+        .score-observacion {
+            border-color: #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+        }
+        .btn-save {
+            background: linear-gradient(90deg, var(--accent-red) 0%, var(--accent-red-hover) 100%);
+            transition: all 0.2s ease;
+        }
+        .btn-save:hover {
+            box-shadow: 0 10px 25px -5px rgba(220, 38, 38, 0.4);
+        }
+        .select-field {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        .select-field:focus {
+            outline: none;
+            border-color: var(--border-red);
+        }
+        .sidebar-link {
+            transition: all 0.2s ease;
+        }
+        [data-theme="dark"] .sidebar-link {
+            color: #d4d4d4;
+        }
+        [data-theme="light"] .sidebar-link {
+            color: #000000;
+        }
+        .sidebar-link:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-left: 3px solid var(--border-red);
+        }
+        .sidebar-link.active {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-left: 3px solid var(--border-red);
+        }
+        [data-theme="light"] .sidebar-link.active {
+            background: #fef2f2;
+            color: #dc2626;
+            font-weight: 600;
+        }
+        [data-theme="light"] aside {
+            background: #ffffff !important;
+        }
+        [data-theme="dark"] aside {
+            background: #000000 !important;
+        }
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        .theme-toggle:hover {
+            border-color: var(--border-red);
+        }
+        .text-primary { color: var(--text-primary); }
+        .text-secondary { color: var(--text-secondary); }
+        .text-muted { color: var(--text-muted); }
+
+        /* Modal personalizado (popup centrado) */
+        .app-modal-overlay {
+            position: fixed !important;
+            inset: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
+        }
+        .app-modal-overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .app-modal-dialog {
+            width: 100%;
+            max-width: 28rem;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-red);
+            border-radius: 0.75rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(220, 38, 38, 0.08);
+            transform: scale(0.92) translateY(6px);
+            opacity: 0;
+            transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+        }
+        .app-modal-overlay.is-open .app-modal-dialog {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+        .app-modal-message {
+            white-space: pre-line;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+        /* Acordeón suave (reporte por preguntas) */
+        .rp-accordion-body {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.25s ease;
+        }
+        .rp-accordion-body.is-open {
+            grid-template-rows: 1fr;
+        }
+        .rp-accordion-inner {
+            overflow: hidden;
+        }
+        .rp-accordion-arrow {
+            transition: transform 0.2s ease;
+        }
+        .rp-accordion-header[aria-expanded="true"] .rp-accordion-arrow {
+            transform: rotate(0deg);
+        }
+        .rp-accordion-header[aria-expanded="false"] .rp-accordion-arrow {
+            transform: rotate(-90deg);
+        }
+    </style>
+</head>
+<body>
+    <!-- Pantalla de Login -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="login-card rounded-2xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <h1 class="text-2xl font-bold text-primary mb-2">Sistema de Evaluación</h1>
+                <p class="text-muted text-sm">Laboratorio de Sistemas y Redes</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6" autocomplete="off">
+                <div>
+                    <label class="block text-sm font-medium text-primary mb-2">Usuario / Registro</label>
+                    <input 
+                        type="text" 
+                        id="usuario" 
+                        name="usuario"
+                        class="input-field w-full px-4 py-3 rounded-lg"
+                        placeholder="Ingrese su usuario o número de registro"
+                        autocomplete="off"
+                        autocapitalize="off"
+                        autocorrect="off"
+                        spellcheck="false"
+                        required
+                    >
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-primary mb-2">Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password"
+                        class="input-field w-full px-4 py-3 rounded-lg"
+                        placeholder="Ingrese su contraseña"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+                
+                <div id="loginError" class="hidden text-red-500 text-sm text-center bg-red-900/20 border border-red-600 rounded-lg p-3">
+                    Usuario / Registro o contraseña incorrectos
+                </div>
+                
+                <button 
+                    type="submit" 
+                    class="w-full bg-gradient-to-r from-red-600 to-red-700 text-white py-3 rounded-lg font-semibold hover:from-red-700 hover:to-red-800 transition-all duration-200 shadow-lg hover:shadow-red-600/25"
+                >
+                    Iniciar Sesión
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard de Administrador -->
+    <div id="adminDashboard" class="hidden min-h-screen">
+        <div class="flex">
+            <aside class="w-64 border-r border-red-600/30 min-h-screen fixed">
+                <div class="p-5 border-b border-red-600/30">
+                    <h2 class="text-xl font-bold text-primary">ADMIN PANEL</h2>
+                    <p class="text-muted text-sm mt-1 leading-snug">Ing. Ruddy</p>
+                    <p class="text-muted text-[11px] leading-snug mt-1.5 break-words">Jefe de Laboratorio de Sistemas y Redes</p>
+                </div>
+                <nav class="mt-6">
+                    <a href="#" id="navInicio" class="sidebar-link active flex items-center px-6 py-3">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        Inicio
+                    </a>
+                    <a href="#" id="navEvaluados" class="sidebar-link flex items-center px-6 py-3">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Evaluados
+                    </a>
+                    <a href="#" id="navProgreso" class="sidebar-link flex items-center px-6 py-3">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                        </svg>
+                        Progreso de Evaluadores
+                    </a>
+                    <a href="#" id="navReportes" class="sidebar-link flex items-center px-6 py-3">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        Matriz de Evaluaciones
+                    </a>
+                    <a href="#" id="navPreguntas" class="sidebar-link flex items-center px-6 py-3">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Desglose por Auxiliar
+                    </a>
+                    <a href="#" id="navUsuarios" class="sidebar-link flex items-center px-6 py-3">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        Auxiliares
+                    </a>
+                </nav>
+                <div class="absolute bottom-0 w-full p-4 border-t border-red-600/30">
+                    <button id="logoutBtnAdmin" class="w-full px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors duration-200">
+                        Cerrar Sesión
+                    </button>
+                </div>
+            </aside>
+            <main class="ml-64 flex-1 p-6">
+                <header class="mb-8 flex justify-between items-center">
+                    <div>
+                        <h1 id="adminTitle" class="text-3xl font-bold text-primary mb-2">Laboratorio de Sistemas y Redes</h1>
+                        <p class="text-muted">Bienvenido(a): <span id="adminWelcome" class="text-red-600 font-medium"></span></p>
+                    </div>
+                    <button id="themeToggleAdmin" class="theme-toggle p-2 rounded-lg">
+                        <svg id="themeIconAdmin" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                </header>
+                <div id="adminInicioSection">
+                    <section class="mb-8">
+                        <h2 class="text-xl font-semibold text-primary mb-4">Estadísticas Globales de Rendimiento</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div id="totalAuxiliaresCard" class="eval-card rounded-xl p-6 cursor-pointer hover:border-red-600/60 transition-colors">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-muted text-sm">Total Auxiliares</p>
+                                        <p class="text-2xl font-bold text-primary">12</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-red-600/20 rounded-lg flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="evaluadosCard" class="eval-card rounded-xl p-6 cursor-pointer hover:border-red-600/60 transition-colors">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-muted text-sm">Evaluados</p>
+                                        <p id="evaluadosCount" class="text-2xl font-bold text-primary">0</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-red-600/20 rounded-lg flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="promedioGeneralCard" class="eval-card rounded-xl p-6 cursor-pointer hover:border-red-600/60 transition-colors">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-muted text-sm">Promedio General</p>
+                                        <p id="promedioGeneralGlobal" class="text-2xl font-bold text-primary">0.00</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-red-600/20 rounded-lg flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="eval-card rounded-xl p-6">
+                        <h2 class="text-xl font-semibold text-primary mb-6">Reportes Consolidados por Auxiliar</h2>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-red-600/30">
+                                        <th class="text-left text-primary font-medium py-3 px-4">Auxiliar</th>
+                                        <th class="text-center text-primary font-medium py-3 px-4">Promedio Final</th>
+                                        <th class="text-center text-primary font-medium py-3 px-4">Evaluaciones Recibidas</th>
+                                        <th class="text-center text-primary font-medium py-3 px-4">Rol</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="consolidadosTableBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+                <div id="adminEvaluadosSection" class="hidden">
+                    <section class="eval-card rounded-xl p-6">
+                        <h2 class="text-xl font-semibold text-primary mb-4">Evaluados</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+                            <div>
+                                <label for="filtroEvaluadoSelect" class="block text-xs font-medium text-muted mb-1.5">Filtrar por Auxiliar Evaluado</label>
+                                <select id="filtroEvaluadoSelect" class="select-field w-full px-3 py-2.5 rounded-lg text-sm">
+                                    <option value="">Todos</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="filtroEvaluadorSelect" class="block text-xs font-medium text-muted mb-1.5">Filtrar por Evaluador</label>
+                                <select id="filtroEvaluadorSelect" class="select-field w-full px-3 py-2.5 rounded-lg text-sm">
+                                    <option value="">Todos</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="filtroEvaluadosSearch" class="block text-xs font-medium text-muted mb-1.5">Buscar (texto libre)</label>
+                                <input id="filtroEvaluadosSearch" type="text" class="input-field w-full px-3 py-2.5 rounded-lg text-sm" placeholder="Nombre, evaluador, rol..." autocomplete="off" />
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-red-600/30">
+                                        <th class="text-center text-primary font-medium py-3 px-4 w-12">N°</th>
+                                        <th class="text-left text-primary font-medium py-3 px-4">Nombre del auxiliar evaluado</th>
+                                        <th class="text-center text-primary font-medium py-3 px-4">Rol del evaluado</th>
+                                        <th class="text-left text-primary font-medium py-3 px-4">Nombre del evaluador</th>
+                                        <th class="text-center text-primary font-medium py-3 px-4">Rol del evaluador</th>
+                                        <th class="text-center text-primary font-medium py-3 px-4">Promedio obtenido</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="evaluadosTableBody">
+                                    <tr><td colspan="6" class="text-center text-muted py-6 px-4">No hay evaluaciones registradas.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+                <div id="adminReportesSection" class="hidden">
+                    <section class="eval-card rounded-xl p-6 mb-6">
+                        <h2 class="text-xl font-semibold text-primary mb-2">Matriz de Evaluaciones</h2>
+                        <p class="text-muted text-sm mb-4">Matriz detallada por pregunta (25) y evaluador (12). Seleccione un auxiliar evaluado para ver las calificaciones otorgadas.</p>
+                        <div class="mb-6 max-w-xl">
+                            <select id="reporteGlobalAuxiliarSelect" class="select-field w-full px-4 py-2.5 rounded-lg text-sm">
+                                <option value="">Seleccione un auxiliar evaluado...</option>
+                            </select>
+                        </div>
+                        <div id="reporteGlobalMatrizContainer"></div>
+                    </section>
+                </div>
+                <div id="adminPreguntasSection" class="hidden">
+                    <section class="eval-card rounded-xl p-6">
+                        <h2 class="text-xl font-semibold text-primary mb-2">Desglose por Auxiliar</h2>
+                        <p class="text-muted text-sm mb-4">Seleccione un auxiliar para ver el desglose de las 25 preguntas y sus promedios.</p>
+                        <div class="mb-6 max-w-xl">
+                            <select id="reportePreguntasAuxiliarSelect" class="select-field w-full px-4 py-2.5 rounded-lg text-sm">
+                                <option value="">Seleccione un auxiliar...</option>
+                            </select>
+                        </div>
+                        <div id="reportePreguntasContainer" class="space-y-4"></div>
+                    </section>
+                </div>
+                <div id="adminUsuariosSection" class="hidden">
+                    <section class="eval-card rounded-xl p-6">
+                        <h2 class="text-xl font-semibold text-primary mb-6">Total Auxiliares</h2>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-red-600/30">
+                                        <th class="text-center text-primary font-medium py-3 px-4 w-12">N°</th>
+                                        <th class="text-left text-primary font-medium py-3 px-4">Nombre del Auxiliar</th>
+                                        <th class="text-center text-primary font-medium py-3 px-4">Registro</th>
+                                        <th class="text-center text-primary font-medium py-3 px-4">Rol</th>
+                                        <th class="text-center text-primary font-medium py-3 px-4">Evaluaciones</th>
+                                        <th class="text-center text-primary font-medium py-3 px-4">Promedio Final</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="auxiliaresTableBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+                <div id="adminProgresoSection" class="hidden">
+                    <section class="eval-card rounded-xl p-6">
+                        <h2 class="text-xl font-semibold text-primary mb-2">Progreso de Evaluadores</h2>
+                        <p class="text-muted text-sm mb-6">Seguimiento del avance de calificación de cada auxiliar (objetivo: 12 evaluados).</p>
+                        <div id="progresoEvaluadoresContainer" class="space-y-3"></div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Panel de Evaluación -->
+    <div id="evaluationPanel" class="hidden min-h-screen p-4 md:p-6">
+        <div class="max-w-6xl mx-auto">
+            <header class="mb-8 flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-primary mb-2">Panel de Evaluación</h1>
+                    <p class="text-muted text-sm mb-1">Laboratorio de Sistemas y Redes</p>
+                    <p class="text-muted">Bienvenido(a): <span id="userWelcome" class="text-red-500 font-medium"></span></p>
+                </div>
+                <div class="flex gap-2">
+                    <button id="themeToggleEval" class="theme-toggle p-2 rounded-lg">
+                        <svg id="themeIconEval" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                    <button id="logoutBtn" class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors duration-200">
+                        Cerrar Sesión
+                    </button>
+                </div>
+            </header>
+            <section class="eval-card rounded-2xl p-6 mb-6">
+                <h2 class="text-xl font-semibold text-primary mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Escala de Valoración
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-2 text-xs">
+                    <div class="p-2 rounded bg-red-600/10 border border-red-500/60" style="background: rgba(220,38,38,0.15);"><span class="font-semibold text-red-400">1</span> <span class="text-primary">= Deficiente / Casi nunca</span></div>
+                    <div class="p-2 rounded bg-orange-600/10 border border-orange-500/60" style="background: rgba(234,88,12,0.15);"><span class="font-semibold text-orange-400">2</span> <span class="text-primary">= En Desarrollo / A veces</span></div>
+                    <div class="p-2 rounded bg-yellow-600/10 border border-yellow-500/60" style="background: rgba(234,179,8,0.15);"><span class="font-semibold text-yellow-400">3</span> <span class="text-primary">= Competente / Frecuentemente</span></div>
+                    <div class="p-2 rounded bg-emerald-600/10 border border-emerald-500/60" style="background: rgba(16,185,129,0.15);"><span class="font-semibold text-emerald-400">4</span> <span class="text-primary">= Destacado / Casi siempre</span></div>
+                    <div class="p-2 rounded bg-green-600/10 border border-green-500/60" style="background: rgba(34,197,94,0.15);"><span class="font-semibold text-green-400">5</span> <span class="text-primary">= Sobresaliente / Siempre</span></div>
+                </div>
+            </section>
+            <section class="eval-card rounded-2xl p-6 mb-6">
+                <h2 class="text-xl font-semibold text-primary mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                    Seleccionar Auxiliar a Evaluar
+                </h2>
+                <div class="relative w-full md:w-96" id="auxiliarDropdown">
+                    <div class="flex items-center">
+                        <input type="text" id="auxiliarInput" class="select-field w-full px-4 py-3 rounded-lg pr-10" placeholder="Buscar o seleccionar auxiliar..." autocomplete="off">
+                        <button type="button" id="auxiliarToggle" class="absolute right-2 p-2 text-muted hover:text-primary">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="auxiliarList" class="hidden absolute z-50 w-full mt-1 bg-card border border-red-600/30 rounded-lg shadow-lg max-h-60 overflow-y-auto" style="background: var(--bg-card);">
+                        <div class="auxiliar-option px-4 py-2 cursor-pointer hover:bg-red-600/10 text-primary" data-value="Ajhuacho Calizaya Annel Nagely">Ajhuacho Calizaya Annel Nagely</div>
+                        <div class="auxiliar-option px-4 py-2 cursor-pointer hover:bg-red-600/10 text-primary" data-value="Antezana Piedra Wilber">Antezana Piedra Wilber</div>
+                        <div class="auxiliar-option px-4 py-2 cursor-pointer hover:bg-red-600/10 text-primary" data-value="Choque Ortiz Jhony">Choque Ortiz Jhony</div>
+                        <div class="auxiliar-option px-4 py-2 cursor-pointer hover:bg-red-600/10 text-primary" data-value="Fuentes Suarez Diego Andy">Fuentes Suarez Diego Andy</div>
+                        <div class="auxiliar-option px-4 py-2 cursor-pointer hover:bg-red-600/10 text-primary" data-value="Jaldin Huanca Raiban">Jaldin Huanca Raiban</div>
+                        <div class="auxiliar-option px-4 py-2 cursor-pointer hover:bg-red-600/10 text-primary" data-value="Leigue Mecacho Lucas Leonardo">Leigue Mecacho Lucas Leonardo</div>
+                        <div class="auxiliar-option px-4 py-2 cursor-pointer hover:bg-red-600/10 text-primary" data-value="Mejia Lazarte Christian Emanuel">Mejia Lazarte Christian Emanuel</div>
+                        <div class="auxiliar-option px-4 py-2 cursor-pointer hover:bg-red-600/10 text-primary" data-value="Morales Veizaga Sabrina Isabel">Morales Veizaga Sabrina Isabel</div>
+                        <div class="auxiliar-option px-4 py-2 cursor-pointer hover:bg-red-600/10 text-primary" data-value="Ochoa Cardozo Juan Saul">Ochoa Cardozo Juan Saul</div>
+                        <div class="auxiliar-option px-4 py-2 cursor-pointer hover:bg-red-600/10 text-primary" data-value="Ruiz Diaz Carlos Sebastian">Ruiz Diaz Carlos Sebastian</div>
+                        <div class="auxiliar-option px-4 py-2 cursor-pointer hover:bg-red-600/10 text-primary" data-value="Valencia Villca Linda Helen">Valencia Villca Linda Helen</div>
+                        <div class="auxiliar-option px-4 py-2 cursor-pointer hover:bg-red-600/10 text-primary" data-value="Veizaga Justiniano Gonzalo Joaquin">Veizaga Justiniano Gonzalo Joaquin</div>
+                    </div>
+                    <input type="hidden" id="auxiliarSelect" value="">
+                </div>
+            </section>
+            <section class="eval-card rounded-2xl p-6 mb-6">
+                <h2 class="text-xl font-semibold text-primary mb-6 flex items-center justify-between gap-3 flex-wrap">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                        Evaluación por Área
+                    </span>
+                    <span id="evaluandoA" class="text-sm font-medium text-red-500"></span>
+                </h2>
+                <div id="seleccionarAuxiliarAviso" class="mb-4 p-4 rounded-lg border border-red-500/60 bg-red-600/10 text-primary text-sm">
+                    Primero debe seleccionar un auxiliar en el buscador superior antes de poder comenzar a calificar.
+                </div>
+                <div id="evaluacionAreasContainer" class="opacity-50 pointer-events-none select-none">
+                <div class="mb-6 competencia-section" data-section="p1">
+                    <button type="button" class="competencia-header flex items-center justify-between w-full text-left mb-2">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <h3 class="text-lg font-semibold text-red-600">1. LIDERAZGO</h3>
+                            <span class="area-progress-text text-xs text-muted" data-area="p1">0 de 5</span>
+                            <div class="flex gap-1" aria-hidden="true">
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p1" data-index="1" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p1" data-index="2" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p1" data-index="3" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p1" data-index="4" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p1" data-index="5" style="border-color: var(--border-color); background: transparent;"></span>
+                            </div>
+                            <span class="area-score-badge hidden text-xs font-semibold px-2 py-0.5 rounded border" data-area="p1" aria-hidden="true" style="border-color: rgba(220,38,38,0.5); background: rgba(220,38,38,0.08); color: var(--text-primary);">Promedio: 0.0 / 5.0</span>
+                        </div>
+                        <svg class="competencia-arrow w-5 h-5 text-red-600 transition-transform duration-200 flex-shrink-0" style="transform: rotate(-90deg);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <p class="area-validation-msg text-xs mb-3 text-amber-500" data-area="p1">Faltan 5 preguntas por responder en esta área.</p>
+                    <div class="competencia-content space-y-3 hidden">
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">1. Involucra, motiva e inspira al equipo de trabajo hacia el logro de los objetivos colectivos.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p1_1">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p1_1" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">2. Comparte tareas y responsabilidades de manera equitativa y acorde a las capacidades del personal.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p1_2">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p1_2" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">3. Transmite confianza y firmeza al asumir el liderazgo y tomar decisiones oportunas.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p1_3">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p1_3" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">4. Guía, orienta y promueve activamente el desarrollo profesional del equipo a su cargo.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p1_4">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p1_4" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">5. Fomenta un clima laboral de respeto, colaboración y alto desempeño dentro del grupo.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p1_5">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p1_5" value="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-6 competencia-section" data-section="p2">
+                    <button type="button" class="competencia-header flex items-center justify-between w-full text-left mb-2">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <h3 class="text-lg font-semibold text-red-600">2. TRABAJO EN EQUIPO</h3>
+                            <span class="area-progress-text text-xs text-muted" data-area="p2">0 de 5</span>
+                            <div class="flex gap-1" aria-hidden="true">
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p2" data-index="1" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p2" data-index="2" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p2" data-index="3" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p2" data-index="4" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p2" data-index="5" style="border-color: var(--border-color); background: transparent;"></span>
+                            </div>
+                            <span class="area-score-badge hidden text-xs font-semibold px-2 py-0.5 rounded border" data-area="p2" aria-hidden="true" style="border-color: rgba(220,38,38,0.5); background: rgba(220,38,38,0.08); color: var(--text-primary);">Promedio: 0.0 / 5.0</span>
+                        </div>
+                        <svg class="competencia-arrow w-5 h-5 text-red-600 transition-transform duration-200 flex-shrink-0" style="transform: rotate(-90deg);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <p class="area-validation-msg text-xs mb-3 text-amber-500" data-area="p2">Faltan 5 preguntas por responder en esta área.</p>
+                    <div class="competencia-content space-y-3 hidden">
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">1. Muestra disposición para colaborar, compartir información y trabajar coordinadamente con sus pares.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p2_1">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p2_1" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">2. Demuestra empatía, apertura y efectividad en la prevención y resolución de conflictos.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p2_2">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p2_2" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">3. Aporta ideas constructivas e impulsa la participación inclusiva dentro del equipo.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p2_3">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p2_3" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">4. Prioriza el beneficio y cumplimiento de los objetivos colectivos por encima de los individuales.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p2_4">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p2_4" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">5. Brinda apoyo de forma proactiva a sus compañeros ante momentos de alta carga o contingencias.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p2_5">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p2_5" value="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-6 competencia-section" data-section="p3">
+                    <button type="button" class="competencia-header flex items-center justify-between w-full text-left mb-2">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <h3 class="text-lg font-semibold text-red-600">3. COMUNICACIÓN</h3>
+                            <span class="area-progress-text text-xs text-muted" data-area="p3">0 de 5</span>
+                            <div class="flex gap-1" aria-hidden="true">
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p3" data-index="1" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p3" data-index="2" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p3" data-index="3" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p3" data-index="4" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p3" data-index="5" style="border-color: var(--border-color); background: transparent;"></span>
+                            </div>
+                            <span class="area-score-badge hidden text-xs font-semibold px-2 py-0.5 rounded border" data-area="p3" aria-hidden="true" style="border-color: rgba(220,38,38,0.5); background: rgba(220,38,38,0.08); color: var(--text-primary);">Promedio: 0.0 / 5.0</span>
+                        </div>
+                        <svg class="competencia-arrow w-5 h-5 text-red-600 transition-transform duration-200 flex-shrink-0" style="transform: rotate(-90deg);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <p class="area-validation-msg text-xs mb-3 text-amber-500" data-area="p3">Faltan 5 preguntas por responder en esta área.</p>
+                    <div class="competencia-content space-y-3 hidden">
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">1. Transmite ideas, instrucciones e información verbal o escrita con claridad, orden y asertividad.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p3_1">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p3_1" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">2. Acepta y aprovecha la retroalimentación constructiva para fortalecer su desempeño cotidiano.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p3_2">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p3_2" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">3. Adapta su lenguaje y tono comunicativo al interactuar con distintas audiencias o niveles directivos.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p3_3">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p3_3" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">4. Mantiene informados a sus pares y superiores sobre avances, imprevistos o bloqueos de sus tareas.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p3_4">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p3_4" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">5. Demuestra escucha activa y respeto por los puntos de vista de los demás antes de emitir opinión.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p3_5">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p3_5" value="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-6 competencia-section" data-section="p4">
+                    <button type="button" class="competencia-header flex items-center justify-between w-full text-left mb-2">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <h3 class="text-lg font-semibold text-red-600">4. INICIATIVA Y PROACTIVIDAD</h3>
+                            <span class="area-progress-text text-xs text-muted" data-area="p4">0 de 5</span>
+                            <div class="flex gap-1" aria-hidden="true">
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p4" data-index="1" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p4" data-index="2" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p4" data-index="3" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p4" data-index="4" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p4" data-index="5" style="border-color: var(--border-color); background: transparent;"></span>
+                            </div>
+                            <span class="area-score-badge hidden text-xs font-semibold px-2 py-0.5 rounded border" data-area="p4" aria-hidden="true" style="border-color: rgba(220,38,38,0.5); background: rgba(220,38,38,0.08); color: var(--text-primary);">Promedio: 0.0 / 5.0</span>
+                        </div>
+                        <svg class="competencia-arrow w-5 h-5 text-red-600 transition-transform duration-200 flex-shrink-0" style="transform: rotate(-90deg);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <p class="area-validation-msg text-xs mb-3 text-amber-500" data-area="p4">Faltan 5 preguntas por responder en esta área.</p>
+                    <div class="competencia-content space-y-3 hidden">
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">1. Propone soluciones, ideas de mejora o innovaciones operativas sin necesidad de requerimiento previo.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p4_1">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p4_1" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">2. Anticipa posibles contingencias, obstáculos o retrasos actuando con criterio preventivo.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p4_2">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p4_2" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">3. Asume nuevas responsabilidades o proyectos adicionales con disposición y compromiso.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p4_3">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p4_3" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">4. Muestra dinamismo y autogestión para optimizar tiempos, metodologías y recursos de trabajo.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p4_4">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p4_4" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">5. Demuestra actitud de autosuperación y aprendizaje continuo sin requerir supervisión constante.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p4_5">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p4_5" value="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-2 competencia-section" data-section="p5">
+                    <button type="button" class="competencia-header flex items-center justify-between w-full text-left mb-2">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <h3 class="text-lg font-semibold text-red-600">5. RESOLUCIÓN DE PROBLEMAS</h3>
+                            <span class="area-progress-text text-xs text-muted" data-area="p5">0 de 5</span>
+                            <div class="flex gap-1" aria-hidden="true">
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p5" data-index="1" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p5" data-index="2" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p5" data-index="3" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p5" data-index="4" style="border-color: var(--border-color); background: transparent;"></span>
+                                <span class="area-progress-block w-4 h-2 rounded-sm border" data-area="p5" data-index="5" style="border-color: var(--border-color); background: transparent;"></span>
+                            </div>
+                            <span class="area-score-badge hidden text-xs font-semibold px-2 py-0.5 rounded border" data-area="p5" aria-hidden="true" style="border-color: rgba(220,38,38,0.5); background: rgba(220,38,38,0.08); color: var(--text-primary);">Promedio: 0.0 / 5.0</span>
+                        </div>
+                        <svg class="competencia-arrow w-5 h-5 text-red-600 transition-transform duration-200 flex-shrink-0" style="transform: rotate(-90deg);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <p class="area-validation-msg text-xs mb-3 text-amber-500" data-area="p5">Faltan 5 preguntas por responder en esta área.</p>
+                    <div class="competencia-content space-y-3 hidden">
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">1. Analiza con precisión y método la causa raíz de los problemas o desviaciones en su trabajo.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p5_1">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p5_1" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">2. Evalúa alternativas de solución ponderando su factibilidad, costo, tiempo e impacto operativo.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p5_2">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p5_2" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">3. Aplica creatividad, criterio lógico y sentido común para afrontar situaciones complejas.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p5_3">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p5_3" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">4. Implementa soluciones de manera ágil, eficiente y oportuna ante imprevistos o emergencias.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p5_4">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p5_4" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="criteria-row rounded-lg p-4">
+                            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-primary text-sm break-words">5. Monitorea los resultados de las decisiones aplicadas para asegurar su efectividad y prevenir reincidencias.</p>
+                                </div>
+                                <div class="relative w-full md:w-72 flex-shrink-0">
+                                    <button type="button" class="question-dropdown-btn w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left text-sm" style="background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary);" data-question="p5_5">
+                                        <span class="question-dropdown-text">Seleccionar calificación</span>
+                                        <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                    <div class="question-dropdown-menu hidden absolute z-50 w-full mt-1 rounded-lg shadow-lg border" style="background: var(--bg-card); border-color: var(--border-color);">
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="1">1 = No demuestra la competencia o requiere mejora urgente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="2">2 = Demuestra la competencia de forma inconsistente.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="3">3 = Cumple satisfactoriamente con el estándar esperado.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="4">4 = Supera las expectativas habituales en su trabajo.</div>
+                                        <div class="question-dropdown-option px-3 py-2 cursor-pointer hover:bg-red-600/10 text-sm text-primary" data-value="5">5 = Es un referente o modelo a seguir en la organización.</div>
+                                    </div>
+                                    <input type="hidden" class="question-score" name="p5_5" value="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </section>
+            <section class="flex flex-col md:flex-row items-stretch justify-center gap-6 mb-8">
+                <div class="score-card rounded-2xl p-6 text-center w-full md:w-72 hidden" aria-hidden="true">
+                    <h3 class="text-muted text-sm mb-2 uppercase tracking-wider">Puntaje Global</h3>
+                    <div id="puntajeGlobal" class="text-4xl md:text-5xl font-bold text-primary mb-2">0.0</div>
+                    <p class="text-muted text-sm">Promedio sobre 5.0</p>
+                </div>
+                <div class="flex items-center justify-center">
+                    <button id="guardarBtn" class="btn-save text-white px-12 py-4 rounded-xl font-semibold text-lg shadow-xl">
+                        Guardar Evaluación
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Modal personalizado (reemplazo de alert nativo) -->
+    <div id="appModal" class="app-modal-overlay" aria-hidden="true">
+        <div class="app-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
+            <div class="px-6 pt-6 pb-2">
+                <h3 id="appModalTitle" class="text-lg font-semibold text-primary">Aviso</h3>
+            </div>
+            <div class="px-6 pb-5">
+                <p id="appModalMessage" class="app-modal-message text-secondary text-sm"></p>
+            </div>
+            <div class="px-6 pb-6 flex justify-end">
+                <button type="button" id="appModalOk" class="btn-save text-white font-semibold px-5 py-2.5 rounded-lg text-sm">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

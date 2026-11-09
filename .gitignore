@@ -1,0 +1,14 @@
+# Credenciales y secretos (nunca subir)
+CREDENCIALES*
+.env
+.env.*
+
+# Caché y artefactos locales
+.firebase/
+.playwright-mcp/
+node_modules/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
