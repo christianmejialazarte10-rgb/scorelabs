@@ -7,20 +7,96 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function esAdmin() {
-      return autenticado()
-        && request.auth.token.email == 'admin@scorelab-app.web.app';
+    function perfilPropio() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
     }
 
-    // Evaluaciones: cualquier usuario autenticado puede leerlas.
-    // Solo puede crear registros a su propio nombre; editar/borrar queda para el administrador.
-    match /evaluaciones/{evaluacionId} {
-      allow read: if autenticado();
+    // Un token de Firebase Auth puede seguir vigente hasta una hora después
+    // de que el Jefe elimine o desactive la cuenta. Esta función se evalúa en
+    // el servidor en cada lectura/escritura y bloquea ese token residual.
+    function perfilActivo() {
+      return autenticado()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && perfilPropio().activo == true
+        && perfilPropio().eliminado != true;
+    }
 
-      allow create: if autenticado()
+    function esAdmin() {
+      return autenticado()
+        && (
+          request.auth.token.email == 'admin@scorelab-app.web.app'
+          || (
+            exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+            && perfilPropio().rol == 'Administrador / Jefe de Laboratorio'
+            && perfilPropio().activo == true
+            && perfilPropio().eliminado != true
+          )
+        );
+    }
+
+    function periodoValido(valor) {
+      return valor is string && valor.matches('^[0-9]{4}-[12]$');
+    }
+
+    // Resolución de usuario para el login. Es el ÚNICO acceso sin autenticar:
+    // el formulario necesita traducir "usuario" al correo interno de Firebase Auth
+    // (los correos son aleatorios, no se pueden derivar del usuario). Solo se
+    // permite get de un documento puntual; list/create/update/delete exigen admin.
+    match /login/{loginId} {
+      allow get: if true;
+      allow list, create, update, delete: if esAdmin();
+    }
+
+    // Registros universitarios únicos. Solo cuentas activas pueden consultarlos;
+    // un token residual de una cuenta eliminada queda sin acceso.
+    match /registros/{registroId} {
+      allow read: if esAdmin() || perfilActivo();
+      allow create, update, delete: if esAdmin();
+    }
+
+    // Perfiles de usuario. El propio perfil se puede leer para resolver el login;
+    // el listado (rosters) exige una cuenta activa. La administración es del Jefe.
+    match /usuarios/{userId} {
+      allow get: if autenticado()
+        && (request.auth.uid == userId || esAdmin() || perfilActivo());
+      allow list: if esAdmin() || perfilActivo();
+
+      allow create, delete: if esAdmin();
+
+      allow update: if esAdmin()
+        || (autenticado()
+            && request.auth.uid == userId
+            && perfilActivo()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['passwordCambiada', 'actualizado']));
+    }
+
+    // Marcador de unicidad: una evaluación por evaluador, auxiliar y período.
+    match /evaluaciones_clave/{claveId} {
+      allow read: if esAdmin() || perfilActivo();
+      allow create: if esAdmin()
+        || (perfilActivo()
+            && request.resource.data.clave == claveId
+            && request.resource.data.evaluadorUid == request.auth.uid
+            && request.resource.data.evaluadoRegistro is string
+            && request.resource.data.evaluadoRegistro.size() > 0
+            && periodoValido(request.resource.data.periodo));
+      allow update, delete: if esAdmin();
+    }
+
+    // Evaluaciones: solo cuentas activas pueden leerlas o crearlas.
+    // Cada evaluación queda ligada al uid autenticado; editar/borrar es del Jefe.
+    match /evaluaciones/{evaluacionId} {
+      allow read: if esAdmin() || perfilActivo();
+
+      allow create: if perfilActivo()
         && request.resource.data.evaluadorUid == request.auth.uid
         && request.resource.data.evaluado is string
+        && request.resource.data.evaluadoRegistro is string
+        && request.resource.data.evaluadoRegistro.size() > 0
         && request.resource.data.evaluador is string
+        && request.resource.data.periodo is string
+        && request.resource.data.clave is string
+        && request.resource.data.clave.size() > 0
         && request.resource.data.promedio is number
         && request.resource.data.promedio >= 1
         && request.resource.data.promedio <= 5;
@@ -28,7 +104,23 @@ service cloud.firestore {
       allow update, delete: if esAdmin();
     }
 
-    // Todo lo demás queda cerrado.
+    // Auditoría de eliminaciones lógicas: solo el Jefe puede leerla y crearla.
+    // Es inmutable: nadie puede modificar o borrar el registro histórico.
+    match /auditoria_eliminaciones/{auditoriaId} {
+      allow read: if esAdmin();
+      allow create: if esAdmin();
+      allow update, delete: if false;
+    }
+
+    // Configuración global: catálogo del cuestionario y gestión académica.
+    // Cualquier cuenta activa puede leerla para renderizar el formulario, los
+    // reportes, el Excel y el subtítulo de gestión; solo el Jefe puede alterarla.
+    match /configuracion/{docId} {
+      allow read: if esAdmin() || perfilActivo();
+      allow create, update, delete: if esAdmin();
+    }
+
+    // Todo lo demás queda cerrado por defecto.
     match /{document=**} {
       allow read, write: if false;
     }

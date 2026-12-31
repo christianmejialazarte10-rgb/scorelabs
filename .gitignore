@@ -1,7 +1,18 @@
-# Credenciales y secretos (nunca subir)
+﻿# Credenciales y secretos (nunca subir)
 CREDENCIALES*
 .env
 .env.*
+
+# Exportaciones/reportes/datos locales (pueden contener notas/promedios de evaluaciones)
+*.xlsx
+*.xls
+*.csv
+*.pdf
+reportes/
+exports/
+datos/
+respaldos/
+backups/
 
 # Caché y artefactos locales
 .firebase/

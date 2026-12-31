@@ -18,6 +18,14 @@ try {
     }
     window.fbAuth = firebase.auth();
     window.fbDb = firebase.firestore();
+    // La sesión no se guarda en el dispositivo: cada vez que se abre o recarga
+    // el sistema se deben ingresar usuario y contraseña. El cierre por
+    // inactividad y el resto del funcionamiento siguen igual dentro de la página.
+    window.fbAuthPersistenceReady = window.fbAuth
+      .setPersistence(firebase.auth.Auth.Persistence.NONE)
+      .catch(function (error) {
+        console.error('No se pudo configurar la persistencia de sesión:', error);
+      });
   } else {
     console.error('Firebase SDK no disponible: revise los scripts CDN.');
   }

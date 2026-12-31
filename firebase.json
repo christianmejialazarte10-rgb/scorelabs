@@ -8,8 +8,13 @@
       "firestore.indexes.json",
       ".firebaserc",
       "**/.*",
+      ".git",
+      ".git/**",
+      ".playwright-mcp/**",
+      ".firebase/**",
       "**/node_modules/**",
       "*.md",
+      "app.js",
       "CREDENCIALES*",
       "auth_import.json"
     ],

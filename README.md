@@ -1,36 +1,24 @@
-# Sistema de Evaluación - Auxiliares de Laboratorio
+# Sistema de Evaluación — Auxiliares de Laboratorio
 
-Aplicación web completa y moderna para la evaluación de auxiliares de laboratorio, desarrollada con HTML, Tailwind CSS (CDN) y JavaScript puro. Preparada para ser alojada de forma estática en Firebase Hosting.
+Aplicación web estática orientada a la evaluación periódica y estructurada del desempeño de auxiliares de laboratorio, desarrollada con HTML5, Tailwind CSS (vía CDN) y JavaScript puro (Vanilla JS). El sistema está diseñado para desplegarse en Firebase Hosting y centralizar los registros de evaluación en la nube sin depender de almacenamiento local en el navegador.
 
-## Características
+## Descripción General del Sistema
 
-- **Login con Firebase Authentication**: los usuarios siguen ingresando registro + contraseña (sin correo visible)
-- **Datos en la nube**: las evaluaciones se guardan en Cloud Firestore y se sincronizan en tiempo real entre dispositivos
-- **Sin almacenamiento local**: todas las evaluaciones viven en Firestore; no se usa `localStorage` para datos de evaluación
-- **Panel de evaluación**: Interfaz moderna y oscura inspirada en paneles de control profesionales
-- **Selección de auxiliar**: Lista con 12 auxiliares de laboratorio
-- **10 criterios de evaluación**: Con escala de puntuación del 1 al 5 (1 = bajo, 5 = alto)
-- **Cálculo en tiempo real**: Puntaje global calculado automáticamente
-- **Estado dinámico**: Muestra "RENOVACIÓN RECOMENDADA" (≥4.0) o "EN OBSERVACIÓN" (<4.0)
-- **Observaciones cualitativas**: Campo para registrar observaciones anuales
-- **Guardado con confirmación**: Alerta limpia al guardar la evaluación
+La plataforma digitaliza el proceso de revisión de auxiliares mediante un flujo dividido en autenticación, selección de perfil, calificación por criterios y cálculo automático de resultados:
 
-## Auxiliares Evaluables
+- **Control de acceso desacoplado del correo:** Los usuarios inician sesión mediante su número de registro (o perfil administrativo) y contraseña. Internamente, la aplicación resuelve la identidad contra Firebase Authentication sin exponer correos electrónicos en la interfaz.
+- **Persistencia centralizada en tiempo real:** Cada evaluación creada o actualizada se almacena en Cloud Firestore, permitiendo que los cambios se reflejen entre sesiones y dispositivos autorizados.
+- **Eliminación de `localStorage` para datos críticos:** Se evita guardar calificaciones o historiales en el navegador para prevenir desincronizaciones, pérdida de datos al limpiar caché o inconsistencias entre equipos.
+- **Evaluación cuantitativa y dictamen automático:** El panel consolida 10 criterios puntuados del 1 al 5, calcula el promedio global de forma inmediata y clasifica el resultado como **RENOVACIÓN RECOMENDADA** (≥ 4.0) o **EN OBSERVACIÓN** (< 4.0).
+- **Trazabilidad cualitativa:** Incluye un apartado de observaciones anuales para contextualizar fortalezas, incidencias operativas o planes de mejora junto con la confirmación explícita de guardado.
 
-1. Lucas
-2. Jhony
-3. Gonzalo
-4. Saul
-5. Helen
-6. Christian
-7. Wilber
-8. Sabrina
-9. Raiban
-10. Carlos
-11. Andy
-12. Nagely
+## Alcance del Padrón Evaluable
+
+- El módulo contempla un padrón de **12 auxiliares de laboratorio** habilitados para selección dentro del panel (sin exponer listados nominales en la documentación pública del repositorio).
 
 ## Criterios de Evaluación
+
+Cada auxiliar es evaluado en una escala del **1 al 5** (1 = bajo, 5 = alto) sobre los siguientes ejes:
 
 1. Trabajo en equipo
 2. Comunicación efectiva
@@ -43,44 +31,25 @@ Aplicación web completa y moderna para la evaluación de auxiliares de laborato
 9. Transferencia de conocimientos
 10. Coordinación interpersonal
 
-## Credenciales de Acceso
+## Credenciales y Seguridad
 
-- Usuario: el número de registro de cada auxiliar (o `ADMIN`)
-- Contraseña: la que se le asignó a cada cuenta
+- **Identificador de acceso:** Número de registro asignado al auxiliar o rol `ADMIN`.
+- **Autenticación:** Gestionada íntelegamente en Firebase Authentication.
+- **Documentación sensible:** Las referencias locales de pruebas o cuentas quedan fuera del control de versiones/despliegue en archivos como `CREDENCIALES.local.md`.
 
-Las cuentas viven en **Firebase Authentication**. El detalle local de credenciales está en
-`CREDENCIALES.local.md` (excluido del despliegue). El usuario nunca ve el correo interno:
-la app lo deriva del registro.
+## Instalación y Ejecución Local
 
-## Instalación y Uso
-
-1. Servir la carpeta con un servidor local (por ejemplo `npx http-server`) y abrir `index.html`
-2. Iniciar sesión con el registro y la contraseña asignados
-3. Seleccionar el auxiliar a evaluar
-4. Calificar las preguntas de las 5 áreas
-5. Agregar observaciones si se desea
-6. Guardar la evaluación (se escribe en Firestore)
+1. Levantar un servidor HTTP local sobre la raíz del proyecto (por ejemplo, `npx http-server`) y abrir `index.html`.
+2. Autenticarse con el registro y la contraseña correspondientes.
+3. Elegir el auxiliar a evaluar desde el panel.
+4. Asignar puntuaciones (1–5) a los criterios correspondientes a las áreas evaluadas.
+5. Registrar observaciones cualitativas si es necesario.
+6. Confirmar el guardado para persistir el registro en Cloud Firestore.
 
 ## Despliegue en Firebase
 
-Proyecto: `scorelabs-625a4` (sitio: https://scorelab-app.web.app)
+Proyecto configurado: `scorelabs-625a4` (sitio: https://scorelab-app.web.app)
 
 ```bash
 firebase deploy --only hosting
 firebase deploy --only firestore:rules
-```
-
-Archivos relevantes:
-
-- `firebase.json` / `.firebaserc`: configuración del proyecto y de Hosting
-- `firestore.rules`: solo usuarios autenticados pueden leer; editar/borrar solo el administrador
-- `firebase-config.js`: configuración pública del SDK web
-
-## Tecnologías Utilizadas
-
-- HTML5
-- Tailwind CSS (CDN)
-- JavaScript Vanilla
-- Firebase Authentication
-- Cloud Firestore
-- Firebase Hosting
